@@ -65,6 +65,22 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.virtual_machine_scale_set_packet_captures : (
+        v.storage_location.file_path == null || (can(regex("^(.)+.cap$", v.storage_location.file_path)))
+      )
+    ])
+    error_message = "must end with extension name '.cap'"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.virtual_machine_scale_set_packet_captures : (
+        v.filter == null || alltrue([for item in v.filter : (contains(["Any", "TCP", "UDP"], item.protocol))])
+      )
+    ])
+    error_message = "must be one of: Any, TCP, UDP"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.virtual_machine_scale_set_packet_captures : (
         v.machine_scope == null || (v.machine_scope.exclude_instance_ids == null || (alltrue([for x in v.machine_scope.exclude_instance_ids : length(x) > 0])))
       )
     ])
@@ -78,6 +94,6 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 7 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 5 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
