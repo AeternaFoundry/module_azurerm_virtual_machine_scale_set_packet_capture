@@ -31,5 +31,14 @@ resource "azurerm_virtual_machine_scale_set_packet_capture" "virtual_machine_sca
       include_instance_ids = machine_scope.value.include_instance_ids
     }
   }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+    }
+  }
 }
 

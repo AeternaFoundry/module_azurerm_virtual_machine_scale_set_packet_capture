@@ -21,6 +21,10 @@ Optional:
     - machine_scope (block):
         - exclude_instance_ids (optional)
         - include_instance_ids (optional)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
 EOT
 
   type = map(object({
@@ -44,6 +48,11 @@ EOT
     machine_scope = optional(object({
       exclude_instance_ids = optional(list(string))
       include_instance_ids = optional(list(string))
+    }))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
     }))
   }))
   validation {
